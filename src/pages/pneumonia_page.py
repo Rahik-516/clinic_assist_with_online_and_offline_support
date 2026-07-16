@@ -7,8 +7,10 @@ import streamlit as st
 from config.paths import get_task_manifest, resolve_path
 from src.components.disclaimer import render_disclaimer
 from src.components.figure_display import display_hero_image, display_image_group, display_optional_image
+from src.components.gemini_chat import render_assist_panel_for
 from src.components.header import render_page_header
 from src.components.metric_cards import render_prediction_metrics
+from src.llm.chat_assist import CaseContext
 from src.explainability.explanation_rules import generate_image_explanation
 from src.pipelines.pneumonia_pipeline import predict_pneumonia
 from src.utils.image_utils import decode_uploaded_image

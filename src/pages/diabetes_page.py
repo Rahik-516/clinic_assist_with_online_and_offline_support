@@ -7,8 +7,10 @@ import streamlit as st
 from config.paths import get_task_manifest, resolve_path
 from src.components.disclaimer import render_disclaimer
 from src.components.figure_display import display_image_group
+from src.components.gemini_chat import render_assist_panel_for
 from src.components.header import render_page_header
 from src.components.metric_cards import render_prediction_metrics
+from src.llm.chat_assist import CaseContext
 from src.explainability.explanation_renderer import render_tabular_explanation_graph
 from src.explainability.fallback_loader import get_tabular_fallback_image
 from src.explainability.explanation_rules import generate_tabular_explanation
@@ -17,7 +19,7 @@ from src.explainability.shap_runtime import generate_local_shap_figure
 from src.models.diabetes_model_loader import load_diabetes_artifacts
 from src.pipelines.diabetes_pipeline import predict_diabetes
 from src.utils.logger import get_logger
-from src.utils.session_state import save_prediction
+from src.utils.session_state import save_case_context, save_prediction
 
 LOGGER = get_logger(__name__)
 
@@ -124,6 +126,24 @@ def render_diabetes_page() -> None:
                 confidence_band=result.confidence_band,
                 summary=summary,
             )
+            save_case_context(
+                CaseContext(
+                    task_key="diabetes",
+                    task_label="Diabetes risk",
+                    label=result.label,
+                    probability=result.probability,
+                    confidence_band=result.confidence_band,
+                    positive_contributors=[humanize_feature(item)
+                                           for item in result.positive_contributors],
+                    negative_contributors=[humanize_feature(item)
+                                           for item in result.negative_contributors],
+                    summary=summary,
+                    not_seen=(
+                        "the physical examination, patient history, and any "
+                        "labs beyond those entered above"
+                    ),
+                )
+            )
             LOGGER.info("Rendered diabetes prediction result.")
         except Exception as exc:  # noqa: BLE001
             LOGGER.exception("Diabetes prediction failed.")
@@ -154,4 +174,5 @@ def render_diabetes_page() -> None:
             use_container_width=True,
         )
 
+    render_assist_panel_for("diabetes")
     render_disclaimer()
